@@ -564,3 +564,21 @@ seperti ini ga perlu lagi
 ## 2026-12-05 11:18 WIB
 
 **Rifqy:** Di user petugas terdapat fitur data kapal yang dimana tertera nama kapal hingga kepemilikannya. Namun terdapat tombol aksi riwayat. Jadi hapus saja aksi tombol riwayat tersebut.
+
+---
+
+## 2026-12-06 13:06 WIB
+
+**Regina:** saya mau bertanya apakah data kapal yang di input manual itu secara otomatis tersimpan ke master data?
+
+---
+
+## 2026-12-06 13:12 WIB
+
+**Regina:** berarti admin tetap melakukan input data kapalnya bukan? dan berarti setelah draft tersimpan tersebut dan kapal otomatis muncul dihalaman data kapal itu berarti maksudnya bagaimana? apakah otomatis muncul setelah admin melakukan input?
+
+---
+
+## 2026-12-06 13:14 WIB
+
+**Regina:** berarti petugas pada langkah kelima bisa memilih simpan draft atau tidaknya bukan?

@@ -1533,3 +1533,33 @@ Riwayat prompt, ringkasan output, dan perubahan. Fields in English, isi bebas (I
 **Commands:** `php artisan test tests/Feature/ShipManagementTest.php` (14/14), `php artisan test` (230/230, 1133 assertions)
 **Manual modifications:** -
 **Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Rifqy karena halaman Data Kapal petugas berada di modul master kapal (AD-02). Controller, route riwayat, dan akses admin/direksi tidak diubah.
+
+## 2026-12-06 13:06 WIB
+**Pemilik:** Regina
+**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
+**Prompt:** "`saya mau bertanya apakah data kapal yang di input manual itu secara otomatis tersimpan ke master data?`"
+**Output summary:** Menjelaskan alur penyimpanan: isian manual hanya disimpan di session draft (`new_ship`) saat lanjut dari langkah 1; baris `SHIPS` baru dibuat di `OpnamController::saveDraft()` ketika Petugas menekan **Simpan Draft** di langkah 5. Draft yang ditinggalkan tidak menambah master, dan pemilihan kapal master tidak membuat duplikat. Tidak ada perubahan kode.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut modul opnam (PT-01/PT-02).
+
+## 2026-12-06 13:12 WIB
+**Pemilik:** Regina
+**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
+**Prompt:** "`berarti admin tetap melakukan input data kapalnya bukan? dan berarti setelah draft tersimpan tersebut dan kapal otomatis muncul dihalaman data kapal itu berarti maksudnya bagaimana? apakah otomatis muncul setelah admin melakukan input?`"
+**Output summary:** Menjelaskan dua jalur pengisian master `SHIPS`: (1) admin menambah lewat menu Data Kapal (CRUD), atau (2) petugas mengisi manual di wizard opnam lalu sistem membuat baris `SHIPS` saat **Simpan Draft**. Halaman Data Kapal petugas maupun admin membaca tabel `ships` yang sama, sehingga kapal hasil input manual petugas muncul setelah draft disimpan — bukan karena admin mengetiknya. Halaman petugas tetap read-only. Tidak ada perubahan kode.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut alur opnam. Opsi perubahan bila master harus admin-only: usulan kapal yang disetujui admin, atau wajib pilih dari master.
+
+## 2026-12-06 13:14 WIB
+**Pemilik:** Regina
+**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
+**Prompt:** "`berarti petugas pada langkah kelima bisa memilih simpan draft atau tidaknya bukan?`"
+**Output summary:** Menegaskan langkah 5 memiliki tombol **Simpan Draft** (aktif) dan **Kirim untuk Review** (nonaktif karena PT-07 belum ada pemilik). Hanya Simpan Draft yang menulis `ships`/`opnams`/`opnam_items`/lampiran lalu membersihkan session draft. Jika tidak ditekan dan halaman ditinggalkan, tidak ada data yang masuk database; draft tetap di session sampai logout/kedaluwarsa, dan kapal manual tidak masuk master. Tidak ada tombol batalkan draft. Tidak ada perubahan kode.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut alur opnam.
