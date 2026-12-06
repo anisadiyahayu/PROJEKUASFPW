@@ -8,6 +8,12 @@
         $steps = [1 => 'Informasi Kapal', 2 => 'Detail Pekerjaan', 3 => 'Estimasi Biaya', 4 => 'Bukti Pekerjaan', 5 => 'Final Review'];
         $shipDraft = $shipDraft ?? null;
         $rupiah = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+        $formatAngka = function ($n, int $desimal = 2) {
+            $teks = number_format((float) $n, $desimal, ',', '.');
+
+            return rtrim(rtrim($teks, '0'), ',');
+        };
+        $formatFaktor = fn ($n) => $formatAngka($n ?? 1).'x';
         $subtotalDraft = collect($draft['items'] ?? [])->sum('subtotal');
 
         // Setelah validasi gagal, old input adalah sumber kebenaran. Tanpa old
@@ -45,8 +51,14 @@
 
     <style>
         .opnam-table th { font-size: 11px; }
-        .opnam-table td { font-size: 12px; line-height: 1.35; }
+        .opnam-table td { font-size: 12px; line-height: 1.35; vertical-align: top; }
         .opnam-table td.angka { white-space: nowrap; }
+        .opnam-table.estimasi-table { min-width: 520px; }
+        .opnam-table.estimasi-table th, .opnam-table.estimasi-table td { padding-left: 5px; padding-right: 5px; }
+        .opnam-table.estimasi-table .col-pekerjaan { min-width: 170px; overflow-wrap: anywhere; }
+        .two-col-wide { grid-template-columns: minmax(0, 2.5fr) minmax(240px, 1fr); }
+        .two-col-wide > div { min-width: 0; }
+        @media (max-width: 760px) { .two-col-wide { grid-template-columns: 1fr; } }
         .opnam-total { font-size: 14px; white-space: nowrap; }
         .item-row .tarif-dasar-row { font-size: 12px; }
         .item-row .tarif-harga, .item-row .item-amount { white-space: nowrap; }
@@ -78,7 +90,7 @@
         @csrf
         <input type="hidden" name="step" value="{{ $step }}">
 
-        <div class="two-col">
+        <div class="{{ $step === 3 ? 'two-col two-col-wide' : 'two-col' }}">
             <div>
                 @if ($step === 1)
                     <div class="card">
@@ -159,23 +171,25 @@
                     <div class="card">
                         <h3 style="margin:0 0 4px;">03 &nbsp; Estimasi Biaya</h3>
                         <p style="color:#64748b; font-size:12px; margin:0 0 16px;">Periksa hasil perhitungan berdasarkan tarif yang berlaku.</p>
-                        <table class="opnam-table">
-                            <thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA SATUAN</th><th>FAKTOR KETEBALAN</th><th>FAKTOR KOMPLEKSITAS</th><th>SUBTOTAL</th></tr></thead>
-                            <tbody>
-                                @foreach ($draft['items'] ?? [] as $item)
-                                    <tr>
-                                        <td><strong>{{ $item['work_type_name'] }}</strong><br><small style="color:#94a3b8;">{{ $item['material_name'] }}</small></td>
-                                        <td class="angka">{{ $item['volume'] }} {{ $item['unit_name'] }}</td>
-                                        <td class="angka">{{ $rupiah($item['unit_price']) }}</td>
-                                        <td class="angka">{{ $item['faktor_ketebalan'] ?? 1 }}x</td>
-                                        <td class="angka">{{ $item['faktor_kompleksitas'] ?? 1 }}x</td>
-                                        <td class="angka">{{ $rupiah($item['subtotal']) }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                        <div class="table-wrap">
+                            <table class="opnam-table estimasi-table">
+                                <thead><tr><th>PEKERJAAN</th><th>QTY</th><th>HARGA SATUAN</th><th>KETEBALAN (mm)</th><th>FAKTOR</th><th>SUBTOTAL</th></tr></thead>
+                                <tbody>
+                                    @foreach ($draft['items'] ?? [] as $item)
+                                        <tr>
+                                            <td class="col-pekerjaan"><strong>{{ $item['work_type_name'] }}</strong><br><small style="color:#94a3b8;">{{ $item['material_name'] }}</small></td>
+                                            <td class="angka">{{ $formatAngka($item['volume']) }} {{ $item['unit_name'] }}</td>
+                                            <td class="angka">{{ $rupiah($item['unit_price']) }}</td>
+                                            <td class="angka">{{ filled($item['ketebalan'] ?? null) ? $item['ketebalan'].' mm' : '-' }}</td>
+                                            <td class="angka">{{ $formatFaktor($item['faktor_kompleksitas'] ?? 1) }}</td>
+                                            <td class="angka">{{ $rupiah($item['subtotal']) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                         <div style="text-align:right; padding:12px 8px; background:#f8fafc;">Total Estimasi Biaya &nbsp; <strong class="opnam-total" style="color:#1e3a8a;">{{ $rupiah($subtotalDraft) }}</strong></div>
-                        <div class="info">🔒 Tarif bersumber dari data master dan tidak dapat diubah Operator.</div>
+                        <div class="info">🔒 Harga satuan default berasal dari tarif master. Item dengan sumber "Manual" memakai harga yang diinput Petugas untuk transaksi ini saja, disertai alasan.</div>
                     </div>
                 @elseif ($step === 4)
                     <div class="card">
@@ -227,9 +241,9 @@
                         <div class="card" style="background:#fff;">
                             <div style="display:flex; justify-content:space-between;"><strong>Detail Pekerjaan</strong><a href="{{ route('petugas.opnams.create', ['step' => 2]) }}">Ubah</a></div>
                             @foreach ($draft['items'] ?? [] as $i => $item)
-                                <div style="display:flex; justify-content:space-between; margin-top:10px;">
-                                    <div><strong>{{ $i + 1 }}. {{ $item['work_type_name'] }}</strong><br><small style="color:#94a3b8;">{{ $item['volume'] }} {{ $item['unit_name'] }} • {{ $item['material_name'] }} • Faktor ketebalan {{ $item['faktor_ketebalan'] ?? 1 }}x • Faktor kompleksitas {{ $item['faktor_kompleksitas'] ?? 1 }}x</small></div>
-                                    <strong>{{ $rupiah($item['subtotal']) }}</strong>
+                                <div style="display:flex; justify-content:space-between; gap:12px; margin-top:10px;">
+                                    <div style="min-width:0;"><strong>{{ $i + 1 }}. {{ $item['work_type_name'] }}</strong><br><small style="color:#94a3b8;">{{ $formatAngka($item['volume']) }} {{ $item['unit_name'] }} • {{ $item['material_name'] }} • Ketebalan {{ filled($item['ketebalan'] ?? null) ? $item['ketebalan'].' mm' : '-' }} • Faktor kompleksitas {{ $formatFaktor($item['faktor_kompleksitas'] ?? 1) }}</small></div>
+                                    <strong style="white-space:nowrap; flex-shrink:0;">{{ $rupiah($item['subtotal']) }}</strong>
                                 </div>
                             @endforeach
                         </div>
@@ -242,7 +256,9 @@
                 @endif
             </div>
 
-            @include('opnams._summary')
+            <div>
+                @include('opnams._summary')
+            </div>
         </div>
 
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
@@ -255,7 +271,8 @@
             @if ($step === 5)
                 <div style="display:flex; gap:8px;">
                     <button type="submit" class="btn btn-light">Simpan Draft</button>
-                    <button type="button" class="btn btn-primary" disabled title="Menunggu penetapan pemilik PT-07">Kirim untuk Review</button>
+                    <button type="submit" name="aksi" value="kirim" class="btn btn-primary"
+                            onclick="return confirm('Kirim opnam ini untuk ditinjau Admin? Setelah dikirim, item tidak lagi dapat diubah.')">Kirim untuk Review</button>
                 </div>
             @else
                 <button type="submit" class="btn btn-primary">Lanjutkan →</button>
@@ -284,7 +301,7 @@
         const tariffs = @json($tariffJson);
         const faktorKetebalan = @json($faktorKetebalanJson);
         const faktorKompleksitas = @json($faktorKompleksitasJson);
-        const draftItems = @json($draft['items'] ?? []);
+        const draftItems = @json(old('items', $draft['items'] ?? []));
         // Tanggal opnam diambil dari session draft supaya tetap tersedia di
         // langkah 2-5, tempat input tanggal tidak dirender.
         const tanggalOpnamDariDraft = @json($tanggalOpnam ?? null);
@@ -299,7 +316,7 @@
 
         const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const rupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-        const formatFaktor = (n) => Number(n || 1).toFixed(2).replace(/\.00$/, '').replace(/0$/, '') + 'x';
+        const formatFaktor = (n) => Number(n || 1).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + 'x';
         const options = (list, selected, valueKey, labelKey, filter) => list
             .filter(filter || (() => true))
             .map((o) => `<option value="${o[valueKey]}" ${String(o[valueKey]) === String(selected) ? 'selected' : ''}>${esc(o[labelKey])}</option>`)
@@ -309,12 +326,13 @@
         // sehingga hanya satuan yang punya tarif yang muncul. Nama satuan
         // bebas sesuai master Anisa, tidak dibatasi m² atau m.
         const unitOptions = (material, selected) => {
-            const daftar = material
+            const tarifMaterial = material
                 ? tarifBerlaku()
                     .filter((t) => String(t.material) === String(material))
                     .map((t) => ({ id: t.unit, name: units.find((u) => String(u.id) === String(t.unit))?.name || '' }))
                     .filter((u, i, arr) => arr.findIndex((x) => x.name === u.name) === i)
                 : units;
+            const daftar = material && tarifMaterial.length ? tarifMaterial : units;
             return '<option value="">-- Pilih --</option>' + daftar
                 .map((o) => `<option value="${o.id}" ${String(o.id) === String(selected) ? 'selected' : ''}>${esc(o.name)}</option>`)
                 .join('');
@@ -413,48 +431,168 @@
 
         const container = document.getElementById('items');
         if (container) {
+            const allUnitOptions = (selected) => '<option value="">-- Pilih --</option>' + units
+                .map((unit) => `<option value="${unit.id}" ${String(unit.id) === String(selected) ? 'selected' : ''}>${esc(unit.name)}</option>`)
+                .join('');
+
+            const widget = (i, title, key, idField, manualField, list, data, filter) => {
+                const mode = data?.[key + '_mode'] || 'master';
+                return `<div class="data-choice" data-key="${key}">
+                    <label>${title} *</label>
+                    <select class="data-mode" name="items[${i}][${key}_mode]" aria-label="Sumber ${title}">
+                        <option value="master" ${mode === 'master' ? 'selected' : ''}>Pilih dari master</option>
+                        <option value="manual" ${mode === 'manual' ? 'selected' : ''}>Input manual</option>
+                    </select>
+                    <select class="master-value" data-key="${key}" name="items[${i}][${idField}]">
+                        <option value="">-- Pilih --</option>${options(list, data?.[idField], 'id', 'name', filter)}
+                    </select>
+                    <input type="text" class="manual-value" name="items[${i}][${manualField}]" maxlength="255" placeholder="Ketik ${title.toLowerCase()}..." value="${esc(data?.[manualField] ?? '')}">
+                </div>`;
+            };
+
+            function renderRelatedOptions(row) {
+                const categoryWidget = row.querySelector('[data-key="work_category"]');
+                const categoryId = categoryWidget.querySelector('.data-mode').value === 'master'
+                    ? categoryWidget.querySelector('.master-value').value
+                    : '';
+                const typeWidget = row.querySelector('[data-key="work_type"]');
+                const typeSelect = typeWidget.querySelector('.master-value');
+                const selectedType = typeSelect.value;
+                typeSelect.innerHTML = '<option value="">-- Pilih --</option>' + options(
+                    types, selectedType, 'id', 'name',
+                    (type) => !categoryId || String(type.category) === String(categoryId),
+                );
+
+                const typeId = typeWidget.querySelector('.data-mode').value === 'master' ? typeSelect.value : '';
+                const materialWidget = row.querySelector('[data-key="material_spec"]');
+                const materialSelect = materialWidget.querySelector('.master-value');
+                const selectedMaterial = materialSelect.value;
+                materialSelect.innerHTML = '<option value="">-- Pilih --</option>' + options(
+                    materials, selectedMaterial, 'id', 'name',
+                    (material) => !typeId || String(material.type) === String(typeId),
+                );
+
+                const unitWidget = row.querySelector('[data-key="unit"]');
+                const unitSelect = unitWidget.querySelector('.master-value');
+                const selectedUnit = unitSelect.value;
+                const hasManualData = [...row.querySelectorAll('.data-mode')].some((mode) => mode.value === 'manual');
+                unitSelect.innerHTML = materialWidget.querySelector('.data-mode').value === 'master' && !hasManualData
+                    ? unitOptions(materialSelect.value, selectedUnit)
+                    : allUnitOptions(selectedUnit);
+            }
+
+            function updateDataMode(row) {
+                const modeFor = (key) => row.querySelector(`[data-key="${key}"] .data-mode`);
+                if (modeFor('work_category')?.value === 'manual' && modeFor('work_type')?.value !== 'manual') {
+                    modeFor('work_type').value = 'manual';
+                }
+                if (modeFor('work_type')?.value === 'manual' && modeFor('material_spec')?.value !== 'manual') {
+                    modeFor('material_spec').value = 'manual';
+                }
+                row.querySelectorAll('.data-choice').forEach((choice) => {
+                    const manual = choice.querySelector('.data-mode').value === 'manual';
+                    const masterValue = choice.querySelector('.master-value');
+                    const manualValue = choice.querySelector('.manual-value');
+                    if (manual && !manualValue.value.trim() && masterValue.value) {
+                        manualValue.value = masterValue.selectedOptions[0]?.textContent.trim() || '';
+                    }
+                    masterValue.disabled = manual;
+                    masterValue.required = !manual;
+                    manualValue.disabled = !manual;
+                    manualValue.required = manual;
+                    masterValue.style.display = manual ? 'none' : '';
+                    manualValue.style.display = manual ? '' : 'none';
+                });
+
+                const hasManualData = [...row.querySelectorAll('.data-mode')].some((mode) => mode.value === 'manual');
+                const manualPrice = row.querySelector('.harga-mode[value="manual"]');
+                const masterPrice = row.querySelector('.harga-mode[value="master"]');
+                if (hasManualData && manualPrice) {
+                    manualPrice.checked = true;
+                    if (masterPrice) masterPrice.disabled = true;
+                } else if (masterPrice) {
+                    masterPrice.disabled = false;
+                }
+
+                const note = row.querySelector('.manual-data-note');
+                if (note) note.style.display = hasManualData ? '' : 'none';
+                aturHarga(row);
+            }
+
+            function tarifPembanding(row) {
+                if ([...row.querySelectorAll('.data-mode')].some((mode) => mode.value === 'manual')) return null;
+                const material = row.querySelector('[data-key="material_spec"] .master-value').value;
+                const unit = row.querySelector('[data-key="unit"] .master-value').value;
+                return tarifBerlaku().find((t) => String(t.material) === material && String(t.unit) === unit);
+            }
+
+            function hargaAktif(row) {
+                const mode = row.querySelector('.harga-mode:checked')?.value || 'master';
+                if (mode === 'manual') {
+                    const value = row.querySelector('.harga-manual')?.value;
+                    return value === '' ? null : Number(value);
+                }
+                const tariff = tarifPembanding(row);
+                return tariff ? tariff.price : null;
+            }
+
+            function aturHarga(row) {
+                const manual = (row.querySelector('.harga-mode:checked')?.value || 'master') === 'manual';
+                const panel = row.querySelector('.harga-manual-wrap');
+                const catatan = row.querySelector('.catatan-tambahan-wrap');
+                if (panel) panel.style.display = manual ? '' : 'none';
+                if (catatan) catatan.style.display = manual ? 'none' : '';
+                const hargaInput = row.querySelector('.harga-manual');
+                const alasanInput = row.querySelector('.alasan-harga');
+                if (hargaInput) hargaInput.required = manual;
+                if (alasanInput) alasanInput.required = manual;
+                row.querySelectorAll('.harga-mode-label').forEach((label) => {
+                    const aktif = label.querySelector('input').checked;
+                    label.style.background = aktif ? '#dbeafe' : '#fff';
+                    label.style.color = aktif ? '#1d4ed8' : '#475569';
+                });
+            }
+
             function updateItemTariffRow(row) {
-                const material = row.querySelector('.material').value;
-                const unit = row.querySelector('.unit').value;
+                const unitWidget = row.querySelector('[data-key="unit"]');
+                const unitName = unitWidget.querySelector('.data-mode').value === 'manual'
+                    ? unitWidget.querySelector('.manual-value').value
+                    : units.find((u) => String(u.id) === unitWidget.querySelector('.master-value').value)?.name || '';
                 const volume = Number(row.querySelector('.volume').value || 0);
                 const kompleksitas = row.querySelector('.kompleksitas:checked')?.value || 'low';
                 const ketebalan = row.querySelector('.ketebalan').value;
                 const faktorTebal = faktorKetebalan[ketebalan] ?? 1;
                 const faktorKompleks = faktorKompleksitas[kompleksitas] ?? 1;
-                const tariff = tarifBerlaku().find((t) => String(t.material) === material && String(t.unit) === unit);
-                const unitPrice = tariff ? tariff.price : 0;
-                const subtotal = unitPrice * volume * faktorTebal * faktorKompleks;
+                const unitPrice = hargaAktif(row);
+                const manual = (row.querySelector('.harga-mode:checked')?.value || 'master') === 'manual';
+                const subtotal = unitPrice === null ? null : unitPrice * volume * faktorTebal * faktorKompleks;
                 const target = row.querySelector('.tarif-dasar-row');
                 if (!target) return;
-                target.querySelector('.tarif-harga').textContent = rupiah(unitPrice);
-                target.querySelector('.tarif-satuan').textContent = units.find((u) => String(u.id) === unit)?.name || '';
-                target.querySelector('.faktor-badge').textContent = `Faktor tebal ${faktorTebal}x / kompleksitas ${faktorKompleks}x (${kompleksitas})`;
-                target.querySelector('.item-amount').textContent = rupiah(subtotal);
+                target.querySelector('.tarif-harga').textContent = unitPrice === null ? 'Belum diisi' : rupiah(unitPrice);
+                target.querySelector('.sumber-harga').textContent = manual ? 'Manual' : 'Master';
+                target.querySelector('.tarif-satuan').textContent = unitName;
+                target.querySelector('.faktor-badge').textContent = `Kompleksitas ${kompleksitas}: ${formatFaktor(faktorKompleks)}`;
+                target.querySelector('.item-amount').textContent = subtotal === null ? 'Isi harga manual' : rupiah(subtotal);
             }
 
             function updateSummary() {
                 let total = 0;
-                let faktorUtama = 1;
-                let barisPertama = true;
+                let dasar = 0;
                 container.querySelectorAll('.item-row').forEach((row) => {
                     updateItemTariffRow(row);
-                    const material = row.querySelector('.material').value;
-                    const unit = row.querySelector('.unit').value;
                     const volume = Number(row.querySelector('.volume').value || 0);
                     const kompleksitas = row.querySelector('.kompleksitas:checked')?.value || 'low';
                     const ketebalan = row.querySelector('.ketebalan').value;
                     const faktorTebal = faktorKetebalan[ketebalan] ?? 1;
                     const faktorKompleks = faktorKompleksitas[kompleksitas] ?? 1;
-                    if (barisPertama) {
-                        faktorUtama = faktorTebal * faktorKompleks;
-                        barisPertama = false;
-                    }
-                    const tariff = tarifBerlaku().find((t) => String(t.material) === material && String(t.unit) === unit);
-                    total += (tariff ? tariff.price * volume : 0) * faktorTebal * faktorKompleks;
+                    const harga = hargaAktif(row);
+                    if (harga === null) return;
+                    dasar += harga * volume;
+                    total += harga * volume * faktorTebal * faktorKompleks;
                 });
                 document.getElementById('item-count').textContent = container.querySelectorAll('.item-row').length + ' item';
-                document.getElementById('subtotal').textContent = rupiah(total);
-                document.getElementById('faktor-tambahan').textContent = formatFaktor(faktorUtama);
+                document.getElementById('subtotal').textContent = rupiah(dasar);
+                document.getElementById('faktor-penyesuaian').textContent = rupiah(total - dasar);
                 document.getElementById('total').textContent = rupiah(total);
             }
 
@@ -491,28 +629,13 @@
                         <button type="button" class="btn btn-light remove-item" style="padding:5px 10px;">Hapus</button>
                     </div>
                     <div class="grid">
-                        <div><label>Kategori Pekerjaan *</label>
-                            <select name="items[${i}][work_category_id]" class="cat" required>
-                                <option value="">-- Pilih --</option>${options(categories, data?.work_category_id, 'id', 'name')}
-                            </select></div>
-                        <div><label>Jenis Pekerjaan *</label>
-                            <select name="items[${i}][work_type_id]" class="type" required>
-                                <option value="">-- Pilih --</option>${options(types, data?.work_type_id, 'id', 'name', (t) => String(t.category) === String(data?.work_category_id))}
-                            </select></div>
-                        <div><label>Material *</label>
-                            <select name="items[${i}][material_spec_id]" class="material" required>
-                                <option value="">-- Pilih --</option>${options(materials, data?.material_spec_id, 'id', 'name', (m) => String(m.type) === String(data?.work_type_id))}
-                            </select></div>
-                        <div><label>Spesifikasi Material</label>
-                            <input type="text" class="spec" readonly value="${esc(materials.find((m) => String(m.id) === String(data?.material_spec_id))?.name || '')}">
-                        </div>
+                        ${widget(i, 'Kategori Pekerjaan', 'work_category', 'work_category_id', 'work_category_manual', categories, data)}
+                        ${widget(i, 'Jenis Pekerjaan', 'work_type', 'work_type_id', 'work_type_manual', types, data, (t) => !data?.work_category_id || String(t.category) === String(data.work_category_id))}
+                        ${widget(i, 'Material', 'material_spec', 'material_spec_id', 'material_spec_manual', materials, data, (m) => !data?.work_type_id || String(m.type) === String(data.work_type_id))}
+                        ${widget(i, 'Satuan', 'unit', 'unit_id', 'unit_manual', units, data)}
                         <div><label>Kuantitas *</label>
                             <input type="number" name="items[${i}][volume]" class="volume" step="0.01" min="0" required value="${esc(data?.volume ?? '')}">
                         </div>
-                        <div><label>Satuan *</label>
-                            <select name="items[${i}][unit_id]" class="unit" required>
-                                ${unitOptions(data?.material_spec_id, data?.unit_id)}
-                            </select></div>
                         <div><label>Ketebalan Pelat (mm)</label>
                             <input type="number" name="items[${i}][ketebalan]" class="ketebalan" min="0" value="${esc(data?.ketebalan ?? '')}">
                         </div>
@@ -527,21 +650,44 @@
                                 }).join('')}
                             </div>
                         </div>
+                        <div><label>Sumber Harga *</label>
+                            <div class="manual-data-note info" style="display:none;">Data pekerjaan manual tidak memakai tarif master. Masukkan harga satuan dan alasan; data hanya disimpan sebagai snapshot transaksi.</div>
+                            <div style="display:flex; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+                                ${['master', 'manual'].map((m) => {
+                                    const aktif = (data?.price_source ?? 'master') === m;
+                                    return `<label class="harga-mode-label" style="flex:1; text-align:center; padding:8px 0; cursor:pointer; font-size:12px; font-weight:600; background:${aktif ? '#dbeafe' : '#fff'}; color:${aktif ? '#1d4ed8' : '#475569'};">
+                                        <input type="radio" name="items[${i}][price_source]" value="${m}" class="harga-mode" ${aktif ? 'checked' : ''} style="display:none;">
+                                        ${m === 'master' ? 'Tarif Master' : 'Input Manual'}
+                                    </label>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="harga-manual-wrap" style="margin-top:12px;">
+                        <div><label>Harga Satuan Manual *</label>
+                            <input type="number" name="items[${i}][harga_manual]" class="harga-manual" step="0.01" min="0" value="${esc((data?.price_source ?? 'master') === 'manual' ? data?.unit_price ?? '' : '')}">
+                        </div>
+                        <div style="margin-top:8px;"><label>Alasan Harga Manual *</label>
+                            <textarea name="items[${i}][alasan_harga]" class="alasan-harga" rows="2" placeholder="Wajib diisi, meski nominal sama dengan tarif master...">${esc((data?.price_source ?? 'master') === 'manual' ? data?.catatan_tambahan ?? '' : '')}</textarea>
+                        </div>
                     </div>
                     <div style="margin-top:12px;"><label>Deskripsi Pekerjaan *</label>
                         <textarea name="items[${i}][description]" rows="2" required placeholder="Jelaskan lokasi dan lingkup pekerjaan...">${esc(data?.description ?? '')}</textarea>
                     </div>
-                    <div style="margin-top:12px;"><label>Catatan Tambahan</label>
+                    <div class="catatan-tambahan-wrap" style="margin-top:12px;"><label>Catatan Tambahan</label>
                         <textarea name="items[${i}][catatan_tambahan]" rows="2" placeholder="Tambahkan catatan bila diperlukan...">${esc(data?.catatan_tambahan ?? '')}</textarea>
                     </div>
                     <div class="tarif-dasar-row" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:8px; background:#f8fafc; border-radius:6px; font-size:12px;">
-                        <span>Tarif dasar 🔒 <span class="tarif-harga">${rupiah(data?.unit_price ?? 0)}</span> / <span class="tarif-satuan">${esc(data?.unit_name || '')}</span>
-                            <span class="faktor-badge" style="background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:999px; margin-left:6px;">Faktor ${esc(data?.kompleksitas || 'low')}: ${data?.faktor ?? 1}x</span>
+                        <span>Harga satuan <span class="sumber-harga">${(data?.price_source ?? 'master') === 'manual' ? 'Manual' : 'Master'}</span>: <span class="tarif-harga">${rupiah(data?.unit_price ?? 0)}</span> / <span class="tarif-satuan">${esc(data?.unit_name || '')}</span>
+                            <span class="faktor-badge" style="background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:999px; margin-left:6px;">Faktor ${esc(data?.kompleksitas || 'low')}: ${formatFaktor(data?.faktor ?? 1)}</span>
                         </span>
                         <strong class="item-amount">${rupiah((data?.subtotal || 0) + (data?.adjustment || 0))}</strong>
                     </div>`;
                 container.appendChild(row);
+                renderRelatedOptions(row);
+                updateDataMode(row);
                 updateKompleksitasStyle(row);
+                aturHarga(row);
                 updateSummary();
             }
 
@@ -557,23 +703,18 @@
             container.addEventListener('change', (e) => {
                 const row = e.target.closest('.item-row');
                 if (!row) return;
-                if (e.target.classList.contains('cat')) {
-                    row.querySelector('.type').innerHTML = '<option value="">-- Pilih --</option>' + options(types, null, 'id', 'name', (t) => String(t.category) === e.target.value);
-                    row.querySelector('.material').innerHTML = '<option value="">-- Pilih --</option>';
-                    row.querySelector('.spec').value = '';
-                    row.querySelector('.unit').innerHTML = unitOptions(null, null);
+                if (e.target.classList.contains('data-mode')) {
+                    updateDataMode(row);
+                    renderRelatedOptions(row);
                 }
-                if (e.target.classList.contains('type')) {
-                    row.querySelector('.material').innerHTML = '<option value="">-- Pilih --</option>' + options(materials, null, 'id', 'name', (m) => String(m.type) === e.target.value);
-                    row.querySelector('.spec').value = '';
-                    row.querySelector('.unit').innerHTML = unitOptions(null, null);
-                }
-                if (e.target.classList.contains('material')) {
-                    row.querySelector('.spec').value = materials.find((m) => String(m.id) === e.target.value)?.name || '';
-                    row.querySelector('.unit').innerHTML = unitOptions(e.target.value, null);
+                if (e.target.classList.contains('master-value')) {
+                    renderRelatedOptions(row);
                 }
                 if (e.target.classList.contains('kompleksitas')) {
                     updateKompleksitasStyle(row);
+                }
+                if (e.target.classList.contains('harga-mode')) {
+                    aturHarga(row);
                 }
                 updateSummary();
             });

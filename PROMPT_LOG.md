@@ -1534,32 +1534,395 @@ Riwayat prompt, ringkasan output, dan perubahan. Fields in English, isi bebas (I
 **Manual modifications:** -
 **Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Rifqy karena halaman Data Kapal petugas berada di modul master kapal (AD-02). Controller, route riwayat, dan akses admin/direksi tidak diubah.
 
-## 2026-12-06 13:06 WIB
+## 2026-12-05 13:30 WIB
 **Pemilik:** Regina
-**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
-**Prompt:** "`saya mau bertanya apakah data kapal yang di input manual itu secara otomatis tersimpan ke master data?`"
-**Output summary:** Menjelaskan alur penyimpanan: isian manual hanya disimpan di session draft (`new_ship`) saat lanjut dari langkah 1; baris `SHIPS` baru dibuat di `OpnamController::saveDraft()` ketika Petugas menekan **Simpan Draft** di langkah 5. Draft yang ditinggalkan tidak menambah master, dan pemilihan kapal master tidak membuat duplikat. Tidak ada perubahan kode.
-**Files:** -
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** "`catat seluruh percakapan saya di prompt ya`"
+**Output summary:** Permintaan mencatat seluruh percakapan sesi ini ke log prompt. Karena sesi masih dalam Plan mode, agen menjelaskan bahwa penulisan file diblokir, merangkum rencana pencatatan, dan meminta perintah lanjutan; belum ada file yang diubah pada saat itu.
+**Files:** - (baca saja)
 **Commands:** -
 **Manual modifications:** -
-**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut modul opnam (PT-01/PT-02).
+**Notes / follow-up:** Mode: Plan. Timestamp memakai waktu kirim asli dari data sesi OpenCode. Pemilik tidak disebut eksplisit; diasumsikan Regina dari workspace proyek dan riwayat log. `AGENTS.md` tidak disentuh.
 
-## 2026-12-06 13:12 WIB
+## 2026-12-05 13:30 WIB
 **Pemilik:** Regina
-**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
-**Prompt:** "`berarti admin tetap melakukan input data kapalnya bukan? dan berarti setelah draft tersimpan tersebut dan kapal otomatis muncul dihalaman data kapal itu berarti maksudnya bagaimana? apakah otomatis muncul setelah admin melakukan input?`"
-**Output summary:** Menjelaskan dua jalur pengisian master `SHIPS`: (1) admin menambah lewat menu Data Kapal (CRUD), atau (2) petugas mengisi manual di wizard opnam lalu sistem membuat baris `SHIPS` saat **Simpan Draft**. Halaman Data Kapal petugas maupun admin membaca tabel `ships` yang sama, sehingga kapal hasil input manual petugas muncul setelah draft disimpan — bukan karena admin mengetiknya. Halaman petugas tetap read-only. Tidak ada perubahan kode.
-**Files:** -
-**Commands:** -
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** "`di dua duanya`"
+**Output summary:** Konfirmasi agar percakapan dicatat di dua tempat. Agen menulis dua entri (`PROMPT_LOG.md` dan `prompt_history.md`) untuk dua prompt sesi ini. `prompt.md` tidak ada lagi di repo (sudah disatukan ke `PROMPT_LOG.md`), sehingga tidak dibuat ulang; `prompt_history.md` dipertahankan sesuai instruksi Pemilik 2026-11-27.
+**Files:** `PROMPT_LOG.md`, `prompt_history.md`
+**Commands:** `sqlite3 -readonly ~/.local/share/opencode/opencode.db` untuk timestamp asli; `git status --short`; `git ls-tree HEAD --name-only | grep -i prompt`.
 **Manual modifications:** -
-**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut alur opnam. Opsi perubahan bila master harus admin-only: usulan kapal yang disetujui admin, atau wajib pilih dari master.
+**Notes / follow-up:** Mode: Build. Timestamp memakai waktu kirim asli dari data sesi OpenCode. Sesuai instruksi Pemilik, `AGENTS.md` tidak disentuh.
 
-## 2026-12-06 13:14 WIB
+## 2026-12-05 15:42 WIB
 **Pemilik:** Regina
-**AI:** opencode/deepseek-v4.1-flash-free (DeepSeek V4.1 Flash Free)
-**Prompt:** "`berarti petugas pada langkah kelima bisa memilih simpan draft atau tidaknya bukan?`"
-**Output summary:** Menegaskan langkah 5 memiliki tombol **Simpan Draft** (aktif) dan **Kirim untuk Review** (nonaktif karena PT-07 belum ada pemilik). Hanya Simpan Draft yang menulis `ships`/`opnams`/`opnam_items`/lampiran lalu membersihkan session draft. Jika tidak ditekan dan halaman ditinggalkan, tidak ada data yang masuk database; draft tetap di session sampai logout/kedaluwarsa, dan kapal manual tidak masuk master. Tidak ada tombol batalkan draft. Tidak ada perubahan kode.
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``1. kategori pekerjaan 
+2. jenis pekerjaan
+3. material
+4. satuan 
+5. Diskon Harga opname
+6. Markup Harga opname
+
+(apalagi coba yg perlu diinput manual)
+dan harga, temen saya mau bikin manual bagian ini. temem aku rifqy sudah mengubah informasi kapal dapat di isi manual, bagaimana dengan harga?``
+**Output summary:** Diskusi awal field manual (kategori/jenis/material/satuan/diskon/markup) dan pertanyaan apakah harga bisa manual; disimpulkan menyentuh master Anisa/Hazel dan butuh konfirmasi pemilik.
 **Files:** -
 **Commands:** -
 **Manual modifications:** -
-**Notes / follow-up:** Pemilik tidak disebut eksplisit; diasumsikan Regina karena pertanyaan menyangkut alur opnam.
+**Notes / follow-up:** Mode: Plan. Pemilik diasumsikan Regina; tidak ada file diubah.
+
+## 2026-12-05 15:45 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``untuk bagian saya harga yang bisa di buat manual apa?``
+**Output summary:** Menanyakan field harga apa yang bisa dibuat manual di modul sendiri; dijawab hanya adjustment_amount dan faktor, bukan unit_price.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 15:48 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``ini harga saya berarti ga bisa manual?``
+**Output summary:** Konfirmasi bahwa harga satuan tidak bisa diinput manual di modul opnam karena snapshot tarif (BR-02/10/31/34/35).
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 15:49 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``kalo bikin 2 tampilan seperti bagian 1 gimana?``
+**Output summary:** Menanyakan kemungkinan dua tampilan seperti mode kapal; disusun opsi penyimpanan A/B/C dan konsekuensi lintas modul.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 15:54 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``saya mau minta pendapat teman saya bagaimana ya?``
+**Output summary:** Meminta bantuan menyusun pesan konfirmasi ke teman (Anisa/Hazel); diberikan draft siap kirim memakai format Bagian 8.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 21:08 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``Menurutku kita pilih opsi C.
+
+Aku tidak menyarankan opsi A karena form opname Petugas tidak seharusnya membuat atau mengubah data master TARIFFS. Untuk opsi B, penggunaan unit_price sebagai snapshot sebenarnya bisa, tetapi harus ada penanda apakah harga berasal dari master atau input manual.
+
+Usulku:
+- Tambahkan ``price_source`` dengan nilai ``master`` atau ``manual``.
+- ``unit_price`` tetap digunakan untuk menyimpan harga akhir sebagai snapshot.
+- ``tariff_id`` boleh NULL jika tarif master memang belum tersedia.
+- Jika tarif master tersedia tetapi Petugas menggunakan harga manual, tariff_id tetap bisa menyimpan referensi tarif master sebagai pembanding.
+- Petugas boleh menginput harga manual hanya pada transaksi opname, bukan mengubah tarif dasar di master.
+- Jika harga manual berbeda dari tarif master, wajib ada alasan/catatan untuk pemeriksaan Admin.
+
+Kalau material dan satuan sudah punya tarif, mode manual tidak harus dinonaktifkan, tetapi perlu alasan jika Petugas memilih harga berbeda.
+
+Karena ini mengubah struktur dan aturan PRD, kita konfirmasi dulu ke tim sebelum implementasi ya. ``
+**Output summary:** Menyampaikan balasan Anisa yang memilih opsi C; disusun 3 pertanyaan lanjutan dan draft konfirmasi tim.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Isi prompt adalah balasan Anisa yang diteruskan Regina.
+
+## 2026-12-05 21:12 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``itu balesan dari anisa, gimana saya fokus ke bagian saya aja tanpa pegang bagian yang lain``
+**Output summary:** Meminta fokus hanya pada modul sendiri; dipetakan file yang disentuh vs dibaca vs tidak disentuh, serta dua blocker (tariff_id NULL dan alasan).
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 21:23 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``ada yang perlu di tanyakan ke anisa dulu?``
+**Output summary:** Menanyakan hal yang perlu dikonfirmasi ke Anisa; disiapkan enam poin dan pesan siap kirim.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 21:25 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``yang ke bagian hazel tadi, sudah setuju. sekarang lagi nunggu konfirmasi dari anisa``
+**Output summary:** Memberitahu Hazel sudah setuju dan masih menunggu Anisa; agen mengakui dan merangkum status.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 21:30 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``keputusan belum bisa di ambil nih, paling bikin harga per item aja``
+**Output summary:** Keputusan tim belum ada, mengusulkan harga per item saja; diklarifikasi cakupan minimum dan keputusan yang tetap dibutuhkan.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 21:32 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``Pilih nomor 1, Harga satuan per item.
+
+Maksudku Petugas bisa menginput harga satuan (``unit_price``) secara manual untuk setiap item pekerjaan di langkah 2 wizard opname jika diperlukan, sebagai alternatif dari harga yang otomatis diambil dari TARIFFS.
+
+Harga manual tersebut hanya berlaku untuk transaksi opname terkait dan disimpan sebagai snapshot, bukan membuat atau mengubah data tarif master TARIFFS. 
+ini katanya``
+**Output summary:** Memilih opsi 1 harga satuan per item dan mendefinisikan aturannya; agen merangkum ruang lingkup final dan dua konfirmasi.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Definisi berasal dari Anisa.
+
+## 2026-12-05 21:38 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``ini saya tetap nunggu jawaban dari anisa``
+**Output summary:** Menegaskan masih menunggu jawaban Anisa; agen tidak mengerjakan apa pun.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:21 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``Untuk enam poin tersebut, pendapatku:
+
+1. Setuju, ``tariff_id`` tidak boleh NULL. Mode manual hanya aktif jika material dan satuan sudah memiliki tarif master. Petugas hanya boleh mengubah nominal ``unit_price``, sedangkan referensi ``tariff_id`` tetap dipertahankan.
+
+2. Setuju, harga manual maksimal 2 angka di belakang koma, mengikuti format ``TARIFFS.price``.
+
+3. Setuju, tarif pembanding menggunakan tarif yang berlaku pada tanggal opname, yaitu ``effective_from`` paling baru yang tidak melewati ``tanggal_opnam``.
+
+4. Setuju, mode manual hanya mengganti angka harga. Kategori, jenis pekerjaan, material, dan satuan tetap dipilih dari master.
+
+5. Menurutku alasan wajib diisi setiap kali ``price_source = manual``, meskipun nominalnya sama dengan tarif master, supaya riwayat perubahan harga tetap bisa dipertanggungjawabkan.
+
+6. Setuju, data lama menggunakan ``price_source = master`` sebagai default, selama memang dapat dipastikan bahwa data tersebut berasal dari tarif master. Nilai snapshot ``unit_price`` dan ``subtotal`` historis jangan dihitung ulang atau diubah.
+
+Silakan susun rencana teknis berdasarkan keputusan ini. Untuk perubahan ERD, PRD, dan aturan bisnis, tetap kita ajukan untuk persetujuan tim sebelum implementasi. ``
+**Output summary:** Menyampaikan enam keputusan final Anisa dan meminta rencana teknis; disusun rencana lengkap dengan gate persetujuan tim.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:24 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``jalankan``
+**Output summary:** Perintah eksekusi setelah keluar dari Plan mode.
+**Files:** database/migrations/2026_12_05_224000_add_price_source_to_opnam_items.php (baru), app/Models/OpnamItem.php, app/Http/Controllers/OpnamController.php, resources/views/opnams/{create,edit,show,_summary}.blade.php, tests/Feature/OpnamHargaManualTest.php (baru), tasklist.md, prd.md, PROMPT_LOG.md, prompt_history.md
+**Commands:** artisan test (target 33/33; penuh 235/235, 1171 assertions); artisan migrate --force; artisan db:table opnam_items; php -l pada migrasi/model/controller
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Build. price_source ditambahkan dengan backfill bersyarat; tariff_id tetap NOT NULL; alasan di catatan_tambahan. Perubahan ERD/PRD/BR masih perlu persetujuan tim.
+
+## 2026-12-05 22:47 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``faktor tebal sebenernya masuk ke perhitungan atau hanya jadi catatan saja? coba liat di master data``
+**Output summary:** Menanyakan apakah faktor tebal masuk perhitungan; diperiksa kalkulasi dan master. Disimpulkan: rumus memakai faktor ketebalan, tetapi config kosong sehingga 1x; master membedakan ketebalan lewat MaterialSpec/tarif.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:50 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``ini yang perlu saya tanyakan apa?``
+**Output summary:** Menanyakan apa yang perlu ditanyakan ke tim; disiapkan pertanyaan ke Anisa (master ketebalan), Hazel/client (aturan faktor), dan dampak double counting.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:56 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``karna ketebalan hanya di jadikan keterangan hapus aja bagian "faktor tebal 1x"``
+**Output summary:** Meminta menghapus tampilan 'faktor tebal 1x' karena ketebalan hanya keterangan; disusun rencana minimal dua potongan teks di wizard.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:58 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``maksud saya karna itu ga ada perhitungan di bagian awal tampilan itu di hapus aja``
+**Output summary:** Mengklarifikasi bahwa yang dihapus cukup potongan di tampilan awal; dipastikan lingkup badge dan ringkasan langkah 5.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 22:59 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``iya hapus aja tampilannya yang lain jangan di pegang atau di ubah``
+**Output summary:** Setuju agar hanya tampilan yang dihapus, yang lain tidak disentuh; ditegaskan tidak ada perubahan rumus/kolom/config.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:01 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``kalo ketebalan di ubah dengan sesuai isi yang ada di kolom "ketebalan pelat" bisa ga?``
+**Output summary:** Menanyakan apakah faktor bisa mengikuti isi kolom Ketebalan Pelat; dijelaskan butuh aturan rentang dan berisiko double counting dengan tarif master.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:04 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``yang perlu di lakuakn:
+1. hapus di tampilan bagian "faktor tebal 1x"
+2. di bagian estimasi biaya ada bagian yang keluar dari tabelnya atau ga pas bagiannya``
+**Output summary:** Mencantumkan dua tugas: hapus 'faktor tebal 1x' dan perbaiki tampilan Estimasi Biaya; diidentifikasi empat kandidat masalah beserta opsi perbaikannya.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:10 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``buatkan saja seperti di awal waktu sebelum harga di bikin input manual``
+**Output summary:** Meminta tampilan dibuat seperti kondisi awal sebelum harga manual; disusun dua opsi cakapan (wizard saja atau semua halaman) dan konsekuensinya.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:12 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``hapus dulu yang di detail pekerjaan``
+**Output summary:** Memerintahkan menghapus dulu yang di bagian Detail Pekerjaan.
+**Files:** resources/views/opnams/create.blade.php
+**Commands:** artisan test (235/235, 1171 assertions)
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Build. Badge item dan ringkasan langkah 5 kini hanya menampilkan faktor kompleksitas; input/kolom ketebalan, rumus, dan bagian Estimasi Biaya tidak diubah.
+
+## 2026-12-05 23:21 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``kan ketebalan hanya jadi keterangan ya, bisa ga di estimasi biaya sama di final review angka yang di masukin dari angka yang di input tanpa perhitungan?``
+**Output summary:** Menanyakan apakah angka ketebalan bisa ditampilkan di Estimasi Biaya dan Final Review tanpa perhitungan; disusun rencana 3 baris di create.blade.php dan opsi format A/B.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:24 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``berarti ini tampilan aja kan ga ikut perhitungan?``
+**Output summary:** Konfirmasi bahwa perubahan hanya tampilan dan tidak memengaruhi perhitungan; ditegaskan faktor_ketebalan, subtotal, dan total_biaya tetap sama.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:24 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``di bagian mana aja yang ke ubah?``
+**Output summary:** Menanyakan bagian mana saja yang berubah; dirinci tiga baris di create.blade.php dan daftar file yang tidak disentuh.
+**Files:** -
+**Commands:** -
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Plan. Tidak ada file diubah.
+
+## 2026-12-05 23:27 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``jalankan``
+**Output summary:** Perintah eksekusi perubahan tampilan ketebalan.
+**Files:** resources/views/opnams/create.blade.php
+**Commands:** artisan test (235/235, 1171 assertions)
+**Manual modifications:** -
+**Notes / follow-up:** Mode: Build. Header kolom menjadi KETEBALAN (mm), sel menampilkan angka input atau '-', ringkasan Final Review menampilkan Ketebalan; faktor_ketebalan dan rumus tidak diubah.
+
+## 2026-12-06 08:55 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``di bagian estimasi biaya yang tabel perhitungan pindah seperti semula di sebelah kanan, kemudian di tulisan "subtotal sebelum faktor" ganti menjadi "subtotal" saja / di bagian tabel yang besar coba samain isi dan bagiannya seperti tampilan awal tanpa ada angka atau huruf yang keluar dari tabel``
+**Output summary:** Meminta ringkasan perhitungan kembali ke kanan, label "Subtotal sebelum faktor" jadi "Subtotal", serta isi/bagian tabel besar seperti tampilan awal tanpa teks terpotong. Diklarifikasi: kolom tabel = PEKERJAAN, QTY, HARGA SATUAN, KETEBALAN, FAKTOR, SUBTOTAL; FAKTOR tidak dihapus; yang bermasalah adalah kolom kanan terpotong.
+**Files:** resources/views/opnams/create.blade.php, resources/views/opnams/_summary.blade.php
+**Commands:** artisan test --filter=Opnam (79/79, 469 assertions); render Blade step 3 + screenshot headless Chrome 1024px/1280px/1440px (1 item dan 2 item); ukur scrollWidth vs clientWidth
+**Manual modifications:** -
+**Notes / follow-up:** Step 3 kembali ke grid two-col 2.5fr:1fr dengan ringkasan di kanan; tabel 6 kolom (SUMBER HARGA tidak ditampilkan di step ini), min-width 520px, kolom Pekerjaan boleh wrap, FAKTOR menampilkan nilai selain 1x (1x ditulis '-'). Nominal ringkasan nowrap. Di 1280/1440px semua kolom muat; di 1024px tabel scroll horizontal di dalam card. Rumus dan ID tidak diubah.
+
+## 2026-12-06 09:01 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``faktor yang 1x ga di tulis ya? kenapa di tulis juga?``
+**Output summary:** Menanyakan kenapa tulisan 1x tetap ada. Diklarifikasi: yang dilihat di step 3, dan ingin faktor 1x ditampilkan lagi.
+**Files:** resources/views/opnams/create.blade.php
+**Commands:** artisan test --filter=Opnam (79/79, 469 assertions); render Blade step 3 + screenshot headless Chrome 1280px/1440px
+**Manual modifications:** -
+**Notes / follow-up:** Sel FAKTOR tabel step 3 kembali memakai $formatFaktor(...) tanpa kondisi, sehingga 1x dan 1,15x keduanya tampil. Layout, kolom lain, label Subtotal, dan rumus tidak berubah.
+
+## 2026-12-06 09:05 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``di bagian final review di tabel detail pekerjaan rp dan angkanya jangan terpisah``
+**Output summary:** Meminta nominal di card Detail Pekerjaan halaman Final Review tidak memisahkan "Rp" dari angka.
+**Files:** resources/views/opnams/create.blade.php
+**Commands:** artisan test --filter=Opnam (79/79, 469 assertions); render Blade step 5 + screenshot headless Chrome 1024px/1280px/1440px
+**Manual modifications:** -
+**Notes / follow-up:** Baris item Final Review diberi gap 12px, div kiri min-width:0, dan nominal white-space:nowrap + flex-shrink:0. Data dan rumus tidak berubah.
+
+## 2026-12-06 09:12 WIB
+**Pemilik:** Regina
+**AI:** opencode/hy4-flash-free (Hy4 flash Free)
+**Prompt:** ``kenapa saat aku masuki harga manual tidak bisa mulu?``
+**Output summary:** Menanyakan kenapa input harga manual selalu gagal. Diklarifikasi: error "must have 2 decimal places" dan nilai yang diketik tanpa desimal (mis. 50000).
+**Files:** app/Http/Controllers/OpnamController.php, tests/Feature/OpnamHargaManualTest.php
+**Commands:** artisan test --filter=Opnam (81/81, 483 assertions); artisan test (237/237, 1185 assertions); tinker untuk membuktikan decimal:2 menolak "50000" dan "1750.5"
+**Manual modifications:** -
+**Notes / follow-up:** Aturan decimal:2 dihapus dari tiga validasi harga_manual (baris 286, 586, 612); numeric + min:0 tetap, pembulatan saat simpan (round(..., 2)) dan cast decimal:2 model tetap dipertahankan. Ditambah tes regresi untuk input bulat dan satu desimal.
+
+## 2026-12-06 11:04 WIB
+**Pemilik:** Anisa
+**AI:** openai/gpt-6-luna (GPT-6 Luna)
+**Prompt:** ``Saya mendapat delegasi Regina untuk fitur input manual transaction-only Opnam. Pertahankan perubahan parsial, tahan migrasi dan implementasi sampai kontrak database disetujui, siapkan rancangan ERD/PRD dan dampak integrasi, periksa Git, lalu perbarui prompt_history_anisa.md dan PROMPT_LOG.md tanpa operasi Git yang mengubah riwayat.``
+**Output summary:** Delegasi Anisa dicatat sebagai dasar pelaksanaan fitur. Pilihan saat ini adalah menahan perubahan skema/implementasi lanjutan, bukan membatalkan kebutuhan bisnis. Audit membedakan perubahan parsial yang sudah ada dari pekerjaan dan pengujian yang belum dilakukan.
+**Files:** prompt_history_anisa.md, PROMPT_LOG.md (catatan audit); perubahan parsial yang ditemukan: app/Http/Controllers/OpnamController.php, app/Models/OpnamItem.php, resources/views/opnams/create.blade.php, resources/views/opnams/edit.blade.php, database/migrations/2026_12_06_104700_add_manual_item_snapshots_to_opnam_items.php (untracked).
+**Commands:** `git status --short`; `git diff --stat`; `git diff --name-only`. Tidak menjalankan tes maupun migration.
+**Manual modifications:** -
+**Notes / follow-up:** Status Git: empat file kode tracked modified, migrasi snapshot manual untracked, serta `prompt.md` dan `prompt_history_anisa.md` untracked saat pemeriksaan. Diff tracked menunjukkan 361 insertions/102 deletions pada empat file; migrasi untracked tidak tercakup dalam stat. Tidak ada staging, commit, push, reset, stash, rollback, atau perubahan database. Usulan kontrak: `tariff_id` nullable, empat kolom snapshot nama nullable, backfill dari relasi master; perubahan BR-33/34/36, dampak detail/review/tagihan/riwayat dan `RevisiOpnamService`, serta keputusan terbuka dicatat di `prompt_history_anisa.md`. Persetujuan Regina/tim untuk kontrak ERD/PRD/database masih diperlukan. Perubahan kode dipertahankan, belum lengkap dan belum diuji; fitur tidak dinyatakan selesai.
+
+## 2026-12-06 11:33 WIB
+**Pemilik:** Anisa
+**AI:** openai/gpt-6-luna (GPT-6 Luna)
+**Prompt:** ``Lanjutkan implementasi fitur input manual transaction-only Opnam berdasarkan delegasi Regina dan persetujuan tim. Pertahankan price_source Regina; dukung data master/manual, snapshot empat nama, tariff_id nullable, harga manual tanpa tarif, subtotal/total backend, semua halaman dan RevisiOpnamService. Wajib backup dan verifikasi database sebelum migration; uji fitur/regresi; sinkronkan PRD/ERD dan kedua log; jangan menjalankan operasi Git.``
+**Output summary:** Input manual kategori/jenis/material/satuan tersimpan hanya sebagai snapshot `OPNAM_ITEMS`; master tidak ditulis. Item master tetap menggunakan tarif; harga manual memakai mekanisme `price_source` yang ada, bisa tanpa tarif, dan subtotal/total memakai kalkulator serta faktor project. Detail Opnam, review Admin, tagihan Direksi, riwayat perbaikan dan revisi service diintegrasikan. ERD schema reference, BR dan checklist diperbarui.
+**Files:** `database/migrations/2026_12_06_104700_add_manual_item_snapshots_to_opnam_items.php`, `app/Models/OpnamItem.php`, `app/Http/Controllers/OpnamController.php`, `app/Http/Controllers/Admin/ReviewOpnamController.php`, `app/Http/Controllers/Direksi/TagihanController.php`, `app/Http/Controllers/Reports/ShipRepairHistoryController.php`, `app/Services/RevisiOpnamService.php`, `resources/views/opnams/create.blade.php`, `resources/views/opnams/edit.blade.php`, `resources/views/opnams/revisi.blade.php`, `resources/views/opnams/show.blade.php`, `resources/views/admin/review-opnams/show.blade.php`, `resources/views/direksi/tagihans/show.blade.php`, `resources/views/reports/repair-history/show.blade.php`, `tests/Feature/OpnamHargaManualTest.php`, `tests/Feature/HazelRevisiOpnamTest.php`, `prd.md`, `SKILL.md`, `tasklist.md`, `prompt_history_anisa.md`, `PROMPT_LOG.md`.
+**Commands:** Preflight baca konfigurasi DB tanpa kredensial; `mysqldump --single-transaction --routines --triggers --events` ke `C:\Users\Anisa\AppData\Local\Temp\opencode\simship-before-opnam-manual-20261206.sql`; restore verifikasi pada schema sementara (25/25 tabel); metadata read-only; `php artisan migrate --path=database/migrations/2026_12_06_104700_add_manual_item_snapshots_to_opnam_items.php --force`; metadata verifikasi kolom/FK; `php -l`; `php artisan view:cache`; `php artisan test --filter=OpnamHargaManualTest` (8/8, 101 assertions); `php artisan test --filter=HazelRevisiOpnamTest` (7/7, 61 assertions); `php artisan test` (239/239, 1,252 assertions).
+**Manual modifications:** -
+**Notes / follow-up:** `.env` menunjukkan APP_ENV local dan MySQL localhost/database `simship`; server lokal MariaDB 10.4.32. Backup 77,637 byte, header/completion marker valid, berhasil dipulihkan pada schema sementara; schema verifikasi dihapus dan file backup dipertahankan. Migration sukses; FK tetap ada; `tariff_id` nullable; empat string snapshot nullable. Jumlah opnam item lama sebelum migration 0, jadi backfill tidak memiliki baris aktual untuk diuji; nama historis yang berubah sebelumnya tidak dapat dipulihkan. Tidak ada perubahan master, database production, atau operasi Git. Implementasi, migration, dokumen dan test selesai; seluruh suite lulus.
