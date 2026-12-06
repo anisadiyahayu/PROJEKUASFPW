@@ -65,8 +65,20 @@ Untuk yang mau Compile dari source pastiin kalian di branch main dan Pull dari s
 
 trs coba ururtan ini
 
-<b>php artisan fresh:migrate</b>
+<b>php artisan fresh:migrate --seed</b>
 
 <b>composer run dev</b>
 
+<b>untuk email dan password(password sama semua)
 
+petugas: 
+petugas@simship.com
+
+admin:
+admin@simship.com
+
+direksi:
+direksi@simship.com
+
+password: password
+</b>
