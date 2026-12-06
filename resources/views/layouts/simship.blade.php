@@ -693,6 +693,7 @@
     ['label' => 'Jenis Pekerjaan', 'url' => route('admin.work-types.index'), 'active' => 'admin.work-types.*'],
     ['label' => 'Material/Spesifikasi', 'url' => route('admin.material-specs.index'), 'active' => 'admin.material-specs.*'],
     ['label' => 'Satuan', 'url' => route('admin.units.index'), 'active' => 'admin.units.*'],
+    ['label' => 'Master Tarif', 'url' => route('admin.tariffs.index'), 'active' => 'admin.tariffs.*'],
     ['label' => 'Data Opname', 'url' => route('admin.opnams.index'), 'active' => 'admin.opnams.*'],
     ['label' => 'Review Opname', 'url' => route('admin.review-opnams.index'), 'active' => 'admin.review-opnams.*'],
     ['label' => 'Laporan Rekapitulasi', 'url' => route('reports.recapitulation.index'), 'active' => 'reports.recapitulation.*'],

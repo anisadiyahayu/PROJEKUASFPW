@@ -1966,3 +1966,13 @@ Silakan susun rencana teknis berdasarkan keputusan ini. Untuk perubahan ERD, PRD
 **Commands:** Pencarian teks marker; `php artisan view:cache` (berhasil); `php artisan test` (245/245 passed, 1,297 assertions).
 **Manual modifications:** -
 **Notes / follow-up:** Hanya salinan tersimpan di workspace dapat dibaca tool; salinan/isi unsaved buffer "Visual Studio Code" pada dialog save conflict tidak tersedia untuk dibandingkan terpisah. File workspace tidak memiliki marker dan telah tersimpan sebagai versi gabungan. Feature tests halaman Create lulus tanpa HTTP 500. Test aktual 245, bukan angka target 239. Tidak ada operasi Git.
+
+## 2026-12-06 23:31 WIB
+**Pemilik:** Anisa
+**AI:** openai/gpt-6-luna (GPT-6 Luna)
+**Prompt:** Catat penambahan navigasi Master Tarif pada `prompt_log` dan `prompt_history_anisa`: lokasi `resources/views/layouts/simship.blade.php`, setelah menu Satuan, route `admin.tariffs.index`, active pattern `admin.tariffs.*`; tegaskan perubahan hanya memperbaiki navigasi dan tidak mengubah implementasi Master Tarif. Jangan mengubah catatan lama atau file lain.
+**Output summary:** Satu entri baru ditambahkan pada masing-masing log. Entri mencatat menu Master Tarif tersedia setelah Satuan dengan route `admin.tariffs.index` dan active pattern `admin.tariffs.*`; implementasi fitur Master Tarif tidak diubah.
+**Files:** `PROMPT_LOG.md`, `prompt_history_anisa.md` (navigasi berada di `resources/views/layouts/simship.blade.php` dari perubahan sebelumnya).
+**Commands:** Pemeriksaan read-only keberadaan file log dan format entri; penambahan dokumentasi saja.
+**Manual modifications:** -
+**Notes / follow-up:** Catatan lama dipertahankan. Tidak mengubah kode aplikasi pada pencatatan ini dan tidak menjalankan perintah Git.
